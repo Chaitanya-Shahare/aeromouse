@@ -43,6 +43,7 @@
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "author": { "@type": "Person", "name": "Chaitanya Shahare", "url": "https://github.com/Chaitanya-Shahare" },
+  "downloadUrl": "https://github.com/Chaitanya-Shahare/aeromouse/releases/latest",
   "sameAs": "https://github.com/Chaitanya-Shahare/aeromouse"
 }
 </script>
@@ -67,7 +68,7 @@
       <h1 id="title">Switch AeroSpace workspaces with your mouse</h1>
       <p class="lead">AeroMouse is a small macOS menu bar app for the AeroSpace tiling window manager. Hold both buttons and drag, swipe three fingers, or press a side button.</p>
       <p class="actions">
-        <a class="button" href="#install">Install from source</a>
+        <a class="button" href="#install">Install with Homebrew</a>
         <a class="button quiet" href="https://github.com/Chaitanya-Shahare/aeromouse">View on GitHub</a>
       </p>
       <p class="note">Free and MIT licensed. An independent project, not affiliated with AeroSpace.</p>
@@ -160,28 +161,26 @@
     <div class="win install">
       <div>
         <h2 id="i-title">Install</h2>
-        <p>There is no download yet, so you build it yourself. You need:</p>
+        <p>You need:</p>
         <ul>
           <li>macOS 13 or later</li>
           <li><a href="https://github.com/nikitabobko/AeroSpace">AeroSpace</a>, installed and running</li>
-          <li>Xcode or its Command Line Tools</li>
+          <li><a href="https://brew.sh">Homebrew</a></li>
         </ul>
+        <p>You can also <a href="https://github.com/Chaitanya-Shahare/aeromouse#install">build it from source</a> or get the zip from <a href="https://github.com/Chaitanya-Shahare/aeromouse/releases/latest">GitHub</a>.</p>
       </div>
       <ol>
         <li>
-          <h3>Build the app</h3>
-          <pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/Chaitanya-Shahare/aeromouse.git
-cd aeromouse
-./scripts/build-app.sh</code></pre>
+          <h3>Install the app</h3>
+          <pre tabindex="0" aria-label="Install command"><code>brew install --cask chaitanya-shahare/formulae/aeromouse</code></pre>
         </li>
         <li>
-          <h3>Move it to Applications and open it</h3>
-          <pre tabindex="0" aria-label="Install commands"><code>mv build/AeroMouse.app /Applications/
-open /Applications/AeroMouse.app</code></pre>
+          <h3>Open it</h3>
+          <pre tabindex="0" aria-label="Open command"><code>open /Applications/AeroMouse.app</code></pre>
         </li>
         <li>
           <h3>Allow Accessibility access</h3>
-          <p>Turn on AeroMouse in <strong>System Settings → Privacy &amp; Security → Accessibility</strong>. macOS requires this for any app that reads and holds back mouse clicks. The menu bar icon changes from a warning triangle to a mouse.</p>
+          <p>Turn on AeroMouse in <strong>System Settings → Privacy &amp; Security → Accessibility</strong>. macOS requires this for any app that reads and holds back mouse clicks. The menu bar icon changes from a warning triangle to a mouse. After an update, remove AeroMouse from the list and turn it on again.</p>
         </li>
       </ol>
     </div>
