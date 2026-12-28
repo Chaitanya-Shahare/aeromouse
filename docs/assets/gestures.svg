@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="t">
+<title id="t">Three gestures: hold left and right and drag, swipe with three fingers, press a side button over the menu bar, wallpaper or gaps</title>
+<style>
+.w{fill:#fff}.l{fill:#f4efdf;stroke:#1b1604;stroke-width:3;stroke-linejoin:round}.p{fill:#2340e8}
+.b{fill:#2340e8;stroke:#1b1604;stroke-width:3;stroke-linejoin:round}
+.t{fill:none;stroke:#d9cfae;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:#1b1604;stroke:#fff;stroke-width:2;stroke-linejoin:round;transform:translate(130px,82px)}
+text{font:600 19px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1b1604;text-anchor:middle}
+.s{font-weight:400;font-size:15px;fill:#5a5030}
+@media (prefers-reduced-motion:no-preference){
+.d{animation:d 6s ease-in-out infinite}.f{animation:f 3s ease-in-out infinite}.c{animation:c 8s ease-in-out infinite}}
+@keyframes d{0%,10%,50%,60%,100%{transform:none}25%,35%{transform:translateX(-56px)}75%,85%{transform:translateX(56px)}}
+@keyframes f{0%{transform:translateX(42px);opacity:0}15%{transform:translateX(42px);opacity:1}60%{transform:translateX(-42px);opacity:1}75%,100%{transform:translateX(-42px);opacity:0}}
+@keyframes c{0%,20%,100%{transform:translate(130px,82px)}33%,53%{transform:translate(80px,4px)}66%,86%{transform:translate(174px,85px)}}
+</style>
+<rect width="960" height="330" rx="16" fill="#ffc93c"/>
+<rect class="w" x="12" y="12" width="304" height="306" rx="10"/><rect class="w" x="328" y="12" width="304" height="306" rx="10"/><rect class="w" x="644" y="12" width="304" height="306" rx="10"/>
+<path class="t" d="M74 194h180M86 184l-12 10 12 10M242 184l12 10-12 10"/>
+<g class="d"><g transform="translate(120 40) scale(.88)"><path class="b" d="M48 4h-2A42 42 0 0 0 4 46v26h44zM52 4h2a42 42 0 0 1 42 42v26H52z"/><path class="l" d="M4 76h92v34a46 46 0 0 1-92 0z"/><rect x="44" y="24" width="12" height="28" rx="6" fill="#fff" stroke="#1b1604" stroke-width="3"/></g></g>
+<rect class="l" x="370" y="42" width="220" height="152" rx="14"/>
+<g class="f p"><circle cx="442" cy="122" r="15"/><circle cx="480" cy="104" r="15"/><circle cx="518" cy="114" r="15"/></g>
+<g transform="translate(676 38)"><rect class="b" width="240" height="160" rx="10"/><path d="M0 18h240" stroke="#fff" stroke-width="2"/><rect class="w" x="10" y="28" width="118" height="122" rx="6"/><rect class="w" x="138" y="28" width="92" height="56" rx="6"/><rect class="w" x="138" y="94" width="92" height="56" rx="6"/><path class="c" d="M0 0v22l6-5 4 9 4-2-4-9h8z"/></g>
+<text x="164" y="256">Hold left + right, drag</text><text class="s" x="164" y="284">anywhere</text>
+<text x="480" y="256">Swipe with three fingers</text><text class="s" x="480" y="284">on the trackpad</text>
+<text x="796" y="256">Press back or forward</text><text class="s" x="796" y="284">menu bar, wallpaper, window gaps</text>
+</svg>

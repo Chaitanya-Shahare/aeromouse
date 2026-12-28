@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroMouse: switch AeroSpace workspaces with a mouse or trackpad</title>
+<meta name="description" content="Free, open source macOS menu bar app for the AeroSpace tiling window manager. Switch workspaces with a mouse drag, a three-finger swipe or the side buttons.">
+<link rel="canonical" href="https://chaitanyashahare.com/aeromouse/">
+<meta name="theme-color" content="#ffc93c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3b2d06" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AeroMouse">
+<meta property="og:title" content="Switch AeroSpace workspaces with your mouse or trackpad">
+<meta property="og:description" content="A small macOS menu bar app. Hold both buttons and drag, swipe three fingers, or press a side button.">
+<meta property="og:url" content="https://chaitanyashahare.com/aeromouse/">
+<meta property="og:image" content="https://chaitanyashahare.com/aeromouse/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="AeroMouse: switch AeroSpace workspaces with your mouse or trackpad. A mouse with both buttons pressed next to a tiled screen.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Switch AeroSpace workspaces with your mouse or trackpad">
+<meta name="twitter:description" content="A small macOS menu bar app. Hold both buttons and drag, swipe three fingers, or press a side button.">
+<meta name="twitter:image" content="https://chaitanyashahare.com/aeromouse/assets/social-preview.png">
+<meta name="twitter:image:alt" content="AeroMouse: switch AeroSpace workspaces with your mouse or trackpad.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AeroMouse",
+  "description": "macOS menu bar app that switches AeroSpace workspaces with a mouse drag, a three-finger trackpad swipe or the mouse side buttons.",
+  "url": "https://chaitanyashahare.com/aeromouse/",
+  "image": "https://chaitanyashahare.com/aeromouse/assets/social-preview.png",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS 13 or later",
+  "softwareRequirements": "AeroSpace",
+  "license": "https://github.com/Chaitanya-Shahare/aeromouse/blob/main/LICENSE",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Chaitanya Shahare", "url": "https://github.com/Chaitanya-Shahare" },
+  "sameAs": "https://github.com/Chaitanya-Shahare/aeromouse"
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="menubar">
+  <a class="brand" href="#main">AeroMouse</a>
+  <nav aria-label="Page">
+    <a href="#gestures">Gestures</a>
+    <a href="#install">Install</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <label class="pause"><input type="checkbox" id="pause"> Pause motion</label>
+  <a class="gh" href="https://github.com/Chaitanya-Shahare/aeromouse">GitHub</a>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="win intro">
+      <h1 id="title">Switch AeroSpace workspaces with your mouse</h1>
+      <p class="lead">AeroMouse is a small macOS menu bar app for the AeroSpace tiling window manager. Hold both buttons and drag, swipe three fingers, or press a side button.</p>
+      <p class="actions">
+        <a class="button" href="#install">Install from source</a>
+        <a class="button quiet" href="https://github.com/Chaitanya-Shahare/aeromouse">View on GitHub</a>
+      </p>
+      <p class="note">Free and MIT licensed. An independent project, not affiliated with AeroSpace.</p>
+    </div>
+
+    <div class="win demo" id="demo" data-ws="1">
+      <div class="screen" aria-hidden="true">
+        <div class="bar"><i class="i1">1</i><i class="i2">2</i><i class="i3">3</i><i class="i4">4</i></div>
+        <div class="ws w1"><b>1</b><b></b><b></b></div>
+        <div class="ws w2"><b>2</b><b></b></div>
+        <div class="ws w3"><b></b><b>3</b><b></b><b></b></div>
+        <div class="ws w4"><b>4</b></div>
+      </div>
+      <div class="desk" aria-hidden="true">
+        <svg class="mouse" viewBox="0 0 100 160" width="100" height="160">
+          <path class="btn left" d="M48 4h-2A42 42 0 0 0 4 46v26h44z"/>
+          <path class="btn right" d="M52 4h2a42 42 0 0 1 42 42v26H52z"/>
+          <path class="shell" d="M4 76h92v34a46 46 0 0 1-92 0z"/>
+          <rect class="wheel" x="44" y="24" width="12" height="28" rx="6"/>
+        </svg>
+      </div>
+      <div class="try">
+        <p id="hint">Hold left and right, then move left for the next workspace.</p>
+        <div class="steps" hidden>
+          <button type="button" data-step="-1">Previous</button>
+          <button type="button" data-step="1">Next</button>
+        </div>
+        <p class="sr" id="say" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="gestures" aria-labelledby="g-title">
+    <h2 id="g-title">Three ways to switch</h2>
+    <div class="three">
+      <article class="win">
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true">
+          <path class="track" d="M70 150h180M82 140l-12 10 12 10M238 140l12 10-12 10"/>
+          <g class="a-drag"><g transform="translate(121 6) scale(.78)">
+            <path class="btn left on" d="M48 4h-2A42 42 0 0 0 4 46v26h44z"/>
+            <path class="btn right on" d="M52 4h2a42 42 0 0 1 42 42v26H52z"/>
+            <path class="shell" d="M4 76h92v34a46 46 0 0 1-92 0z"/>
+            <rect class="wheel" x="44" y="24" width="12" height="28" rx="6"/>
+          </g></g>
+        </svg>
+        <h3>Hold left and right, then drag</h3>
+        <p>Works anywhere on screen. Move left for the next workspace, right for the previous one. The app under the pointer never sees the clicks.</p>
+      </article>
+      <article class="win">
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true">
+          <rect class="pad" x="50" y="14" width="220" height="152" rx="14"/>
+          <g class="a-swipe">
+            <circle class="finger" cx="122" cy="92" r="15"/><circle class="finger" cx="160" cy="74" r="15"/><circle class="finger" cx="198" cy="84" r="15"/>
+          </g>
+        </svg>
+        <h3>Swipe with three fingers</h3>
+        <p>Swipe left on the trackpad for the next workspace, right for the previous one. Scrolls, pinches, vertical swipes and other finger counts are ignored.</p>
+      </article>
+      <article class="win">
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true">
+          <rect class="zone" x="40" y="10" width="240" height="160" rx="10"/>
+          <path class="zonebar" d="M40 28h240"/>
+          <rect class="app" x="50" y="38" width="126" height="122" rx="6"/>
+          <rect class="app" x="186" y="38" width="84" height="56" rx="6"/>
+          <rect class="app" x="186" y="104" width="84" height="56" rx="6"/>
+          <path class="cursor a-point" d="M0 0v22l6-5 4 9 4-2-4-9h8z"/>
+        </svg>
+        <h3>Press a side button</h3>
+        <p>Over the menu bar, the wallpaper or a gap between windows, forward goes to the next workspace and back to the previous one. Over an app window they work as usual.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="facts" aria-labelledby="f-title">
+    <div class="win big">
+      <h2 id="f-title">It stays on one monitor</h2>
+      <p>AeroMouse uses the workspaces of the monitor under the pointer, empty ones included, and wraps around at the ends. If macOS moves the focus to another monitor during a switch, AeroMouse moves it back.</p>
+    </div>
+    <div class="win">
+      <h3>Nothing to configure</h3>
+      <p>The menu shows the current status, an on/off switch, Launch at Login and Quit.</p>
+    </div>
+    <div class="win">
+      <h3>No network requests</h3>
+      <p>The app never goes online. Its only saved setting is on or off.</p>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="i-title">
+    <div class="win install">
+      <div>
+        <h2 id="i-title">Install</h2>
+        <p>There is no download yet, so you build it yourself. You need:</p>
+        <ul>
+          <li>macOS 13 or later</li>
+          <li><a href="https://github.com/nikitabobko/AeroSpace">AeroSpace</a>, installed and running</li>
+          <li>Xcode or its Command Line Tools</li>
+        </ul>
+      </div>
+      <ol>
+        <li>
+          <h3>Build the app</h3>
+          <pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/Chaitanya-Shahare/aeromouse.git
+cd aeromouse
+./scripts/build-app.sh</code></pre>
+        </li>
+        <li>
+          <h3>Move it to Applications and open it</h3>
+          <pre tabindex="0" aria-label="Install commands"><code>mv build/AeroMouse.app /Applications/
+open /Applications/AeroMouse.app</code></pre>
+        </li>
+        <li>
+          <h3>Allow Accessibility access</h3>
+          <p>Turn on AeroMouse in <strong>System Settings → Privacy &amp; Security → Accessibility</strong>. macOS requires this for any app that reads and holds back mouse clicks. The menu bar icon changes from a warning triangle to a mouse.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="questions" aria-labelledby="q-title">
+    <h2 id="q-title">Questions</h2>
+    <div class="qa">
+      <div class="win">
+        <h3>My three-finger swipe also moves between full-screen apps</h3>
+        <p>macOS uses the same swipe, and AeroMouse can’t block it. In <strong>System Settings → Trackpad → More Gestures</strong>, set <strong>Swipe between full-screen applications</strong> to four fingers or off.</p>
+      </div>
+      <div class="win">
+        <h3>Does it slow down normal clicks?</h3>
+        <p>Each press waits up to 80 ms for the other button, or until you release or move. Buttons and links act on release, so they feel the same. Context menus and press highlights can appear slightly later.</p>
+      </div>
+      <div class="win">
+        <h3>How is it different from SwipeAeroSpace?</h3>
+        <p><a href="https://github.com/MediosZ/SwipeAeroSpace">SwipeAeroSpace</a> is a separate trackpad app with settings for finger count, distance, wrap-around and more, and it installs with Homebrew. Choose it if you want to tune the swipe. AeroMouse adds mouse gestures and has no settings.</p>
+      </div>
+      <div class="win">
+        <h3>What are the known limits?</h3>
+        <p>This is an early version, tested mostly with simulated input. After some wakes from sleep, macOS stops sending trackpad touches. AeroMouse then restarts itself, and one swipe may be lost.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>AeroMouse is an independent project and is not affiliated with or endorsed by AeroSpace.</p>
+  <p><a href="https://github.com/Chaitanya-Shahare/aeromouse">Source</a> <a href="https://github.com/Chaitanya-Shahare/aeromouse/issues">Report a problem</a> <a href="https://github.com/Chaitanya-Shahare/aeromouse/blob/main/LICENSE">MIT License</a></p>
+</footer>
+</body>
+</html>
