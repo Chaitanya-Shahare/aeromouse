@@ -5,7 +5,7 @@ import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private enum Status: String {
-        case ready = "Side buttons switch workspaces"
+        case ready = "Ready to switch workspaces"
         case off = "Turned off"
         case needsPermission = "Accessibility permission is missing"
         case tapFailed = "macOS refused the mouse listener. Quit and reopen AeroMouse"
@@ -24,19 +24,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var cliPath: String?
     private var status: Status?
 
-    private lazy var tap = EventTap(
-        shouldSwitch: { [unowned self] point in
-            status == .ready && passThrough.shouldSwitch(
-                target: .at(point),
-                frontmost: NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-            )
-        },
-        onSwitch: { [unowned self] direction in
-            guard let cliPath else { return }
-            client.switchWorkspace(direction, cli: cliPath) { [weak self] error in
-                self?.lastError = error
-                if let error { self?.log.error("Switch failed: \(error, privacy: .public)") }
-            }
+    /// Read from the gesture tap's thread.
+    private let isReady = OSAllocatedUnfairLock(initialState: false)
+
+    private var sideButtons = ButtonTracker()
+    private lazy var sideButtonTap = EventTap(
+        [.otherMouseDown, .otherMouseUp], runLoop: CFRunLoopGetMain(),
+        handler: { [unowned self] _, type, event in handleSideButton(type, event) ? event : nil }
+    )
+    private lazy var gestureTap = GestureTap(
+        canStart: { [isReady] in isReady.withLock { $0 } },
+        onSwitch: { [weak self] change in
+            DispatchQueue.main.async { self?.switchWorkspace(change.direction, at: change.origin) }
         }
     )
 
@@ -45,10 +44,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var enabled: Bool {
         get { defaults.object(forKey: "enabled") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "enabled") }
-    }
-
-    private lazy var passThrough = defaults.stringArray(forKey: "passThroughApps").map { PassThroughList($0) } ?? PassThroughList() {
-        didSet { defaults.set(passThrough.bundleIDs.sorted(), forKey: "passThroughApps") }
     }
 
     // MARK: Status
@@ -74,6 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let new = currentStatus()
         guard new != status else { return }
         status = new
+        isReady.withLock { $0 = new == .ready }
         log.notice("Status: \(new.rawValue, privacy: .public)")
 
         let symbol = new.needsAttention ? "exclamationmark.triangle" : "computermouse"
@@ -84,14 +80,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func currentStatus() -> Status {
         guard AXIsProcessTrusted() else {
-            tap.stop()
+            sideButtonTap.stop()
+            gestureTap.stop()
             return .needsPermission
         }
-        guard tap.start() else { return .tapFailed }
+        guard sideButtonTap.start(), gestureTap.start() else { return .tapFailed }
         cliPath = AeroSpaceClient.cliPath
         if !enabled { return .off }
         if cliPath == nil { return .noCLI }
         return AeroSpaceClient.isRunning ? .ready : .notRunning
+    }
+
+    // MARK: Switching
+
+    /// Returns whether the event should reach the app.
+    private func handleSideButton(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        let button = Int(event.getIntegerValueField(.mouseEventButtonNumber))
+        let decision = sideButtons.handle(type == .otherMouseDown ? .down : .up, button: button) {
+            status == .ready && PointerPlace.at(event.location, appKitPoint: event.unflippedLocation) != .app
+        }
+        switch decision {
+        case .passThrough: return true
+        case .swallow: return false
+        case .swallowAndSwitch(let direction):
+            switchWorkspace(direction, at: event.location)
+            return false
+        }
+    }
+
+    /// Switches the monitor that contains `point`, in Core Graphics coordinates.
+    private func switchWorkspace(_ direction: Direction, at point: CGPoint) {
+        let screens = NSScreen.screens
+        guard let cliPath, let primary = screens.first else { return }
+        let appKitPoint = NSPoint(x: point.x, y: primary.frame.maxY - point.y)
+        guard let index = screens.firstIndex(where: { NSMouseInRect(appKitPoint, $0.frame, false) }) else { return }
+        client.switchWorkspace(direction, onScreen: index + 1, cli: cliPath) { [weak self] error in
+            self?.lastError = error
+            if let error { self?.log.error("Switch failed: \(error, privacy: .public)") }
+        }
     }
 
     // MARK: Menu
@@ -112,15 +138,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
 
         add("Enabled", #selector(toggleEnabled), to: menu).state = enabled ? .on : .off
-        if let app = NSWorkspace.shared.frontmostApplication, let id = app.bundleIdentifier {
-            let bundleID = PassThroughList.normalize(id)
-            let name = Self.installedApp(bundleID)?.name ?? app.localizedName ?? bundleID
-            let item = add("Pass Buttons Through in \(name)", #selector(toggleApp), to: menu)
-            item.representedObject = bundleID
-            item.state = passThrough.contains(bundleID) ? .on : .off
-        }
-        let apps = add("Pass-Through Apps", to: menu)
-        apps.submenu = passThroughMenu()
         menu.addItem(.separator())
 
         let login = SMAppService.mainApp.status
@@ -132,26 +149,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         quit.target = NSApp
     }
 
-    private func passThroughMenu() -> NSMenu {
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        add("Click an app to remove it", to: menu).isEnabled = false
-        let installed = passThrough.bundleIDs
-            .compactMap { id in Self.installedApp(id).map { (id: id, name: $0.name, url: $0.url) } }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        for app in installed {
-            let item = add(app.name, #selector(toggleApp), to: menu)
-            item.representedObject = app.id
-            item.state = .on
-            let icon = NSWorkspace.shared.icon(forFile: app.url.path)
-            icon.size = NSSize(width: 16, height: 16)
-            item.image = icon
-        }
-        menu.addItem(.separator())
-        add("Restore Default List", #selector(restoreDefaults), to: menu)
-        return menu
-    }
-
     @discardableResult
     private func add(_ title: String, _ action: Selector? = nil, to menu: NSMenu) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
@@ -160,25 +157,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return item
     }
 
-    private static func installedApp(_ bundleID: String) -> (name: String, url: URL)? {
-        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID).map {
-            (FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: ""), $0)
-        }
-    }
-
     // MARK: Actions
 
     @objc private func toggleEnabled() {
         enabled.toggle()
         refresh()
-    }
-
-    @objc private func toggleApp(_ item: NSMenuItem) {
-        if let id = item.representedObject as? String { passThrough.toggle(id) }
-    }
-
-    @objc private func restoreDefaults() {
-        passThrough = PassThroughList()
     }
 
     @objc private func toggleLaunchAtLogin() {
@@ -200,7 +183,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func openAeroSpace() {
-        guard let app = Self.installedApp(AeroSpaceClient.bundleID) else { return }
-        NSWorkspace.shared.openApplication(at: app.url, configuration: .init())
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: AeroSpaceClient.bundleID) else { return }
+        NSWorkspace.shared.openApplication(at: app, configuration: .init())
     }
 }

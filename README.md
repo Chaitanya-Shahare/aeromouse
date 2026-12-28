@@ -1,12 +1,25 @@
 # AeroMouse
 
-**Switch [AeroSpace](https://github.com/nikitabobko/AeroSpace) workspaces with your mouse's back and forward buttons.**
+**Switch [AeroSpace](https://github.com/nikitabobko/AeroSpace) workspaces with only your mouse.**
 
-A small native macOS menu bar app. In browsers and other apps that use these buttons, they keep working as usual. Everywhere else, forward goes to the next workspace and back goes to the previous one.
+A small native macOS menu bar app. There is nothing to configure.
 
-- **It follows the pointer.** The app under the pointer decides whether to switch, and the monitor under the pointer is the one that switches.
-- **It wraps around** and includes empty workspaces, like `aerospace workspace --wrap-around next`.
+| Do this | Where | Goes to |
+| --- | --- | --- |
+| Hold left and right, move **left** | anywhere | next workspace |
+| Hold left and right, move **right** | anywhere | previous workspace |
+| **Forward** button | menu bar, wallpaper, gaps between windows | next workspace |
+| **Back** button | menu bar, wallpaper, gaps between windows | previous workspace |
+
+- **It stays on one monitor.** Only the workspaces of the monitor under the pointer are used, wrapping around at the ends and including empty ones.
+- **Over an app window, back and forward work as usual**, in every app.
 - **It stays out of the way.** If AeroSpace isn't running or the permission is missing, every click goes through to the app.
+
+### The drag gesture
+
+Press both buttons together, then move sideways. Each gesture switches once; release both buttons before the next one.
+
+Apps never see the two presses, so nothing under the pointer is clicked, selected or dragged. To make that possible, AeroMouse holds back every press for up to 80 ms, or until you release or move, whichever comes first. Buttons and links act on release, so clicking them feels the same. If the second button comes later than that, both count as ordinary clicks.
 
 ## Build
 
@@ -30,15 +43,11 @@ macOS ties the permission to the app's signature. The build script signs with yo
 
 Without a certificate, the app is signed ad hoc and you must grant the permission again after each rebuild: select AeroMouse in the Accessibility list, remove it with **−**, then open the app again and turn it on.
 
-## Pass-through apps
+## How switching stays on the monitor
 
-In these apps, the buttons go to the app. The default list covers common browsers, Finder, VS Code, Cursor, Android Studio, some JetBrains IDEs, Claude and T3 Code; the exact ids are in [`PassThroughList.swift`](Sources/AeroMouseCore/PassThroughList.swift).
+If an app has windows on two monitors, macOS can focus the wrong one when AeroSpace switches workspaces, and the focus ends up on the other monitor. AeroMouse checks for this for half a second after a switch and moves the focus back.
 
-- **Add or remove the current app:** click **Pass Buttons Through in _App_** in the menu.
-- **Remove any app:** click it under **Pass-Through Apps**. Only installed apps are shown.
-- **Start over:** **Pass-Through Apps → Restore Default List**.
-
-Web apps installed from a browser follow that browser's setting. The bare desktop always switches, so you can't get stuck on an empty workspace.
+During a switch it also keeps the pointer where it is, even if your AeroSpace config moves the mouse on focus changes. That way you can press a side button repeatedly on the menu bar.
 
 ## Troubleshooting
 

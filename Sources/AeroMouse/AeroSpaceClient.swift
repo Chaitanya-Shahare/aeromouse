@@ -1,5 +1,6 @@
 import AeroMouseCore
 import AppKit
+import os
 
 /// Runs the `aerospace` CLI off the main thread, one switch at a time.
 final class AeroSpaceClient {
@@ -13,6 +14,7 @@ final class AeroSpaceClient {
     ]
 
     private let queue = DispatchQueue(label: "aerospace-cli", qos: .userInteractive)
+    private let latestRequest = OSAllocatedUnfairLock(initialState: 0)
 
     static var cliPath: String? {
         cliPaths.first { FileManager.default.isExecutableFile(atPath: $0) }
@@ -22,25 +24,50 @@ final class AeroSpaceClient {
         !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty
     }
 
-    /// Switches the monitor under the pointer. Plain `workspace next` would act on
-    /// the focused monitor, which can be the other one until you click.
-    /// `completion` gets an error message, or nil on success, on the main thread.
-    func switchWorkspace(_ direction: Direction, cli: String, completion: @escaping (String?) -> Void) {
-        queue.async {
-            let error: String?
+    /// Switches one screen's workspace and leaves the focus there. `screen` is a 1-based
+    /// index into `NSScreen.screens`. `completion` gets an error message, or nil on
+    /// success, on the main thread.
+    func switchWorkspace(_ direction: Direction, onScreen screen: Int, cli: String, completion: @escaping (String?) -> Void) {
+        let request = latestRequest.withLock { $0 += 1; return $0 }
+        queue.async { [self] in
+            var message: String?
             do {
-                let list = try Self.run(cli, ["list-workspaces", "--monitor", "mouse", "--format", WorkspaceRing.listFormat])
-                if let ring = WorkspaceRing(listOutput: list) {
-                    _ = try Self.run(cli, ["workspace", "--", ring.target(direction)])
-                    error = nil
-                } else {
-                    error = "no visible workspace under the pointer"
+                let before = try Self.layout(cli)
+                guard let target = before.target(direction, onScreen: screen) else {
+                    throw CLIError(errorDescription: "no workspace on this monitor")
                 }
-            } catch let failure {
-                error = failure.localizedDescription
+                let anchor = PointerAnchor()
+                defer { anchor.release() }
+                try Self.focus(target, cli)
+                try keepFocus(on: target, onScreen: screen, from: before, request: request, cli)
+            } catch {
+                message = error.localizedDescription
             }
-            DispatchQueue.main.async { completion(error) }
+            DispatchQueue.main.async { completion(message) }
         }
+    }
+
+    /// When AeroSpace activates an app that has windows on two monitors, macOS can focus
+    /// the app's last-used window instead and take the focus to the other monitor. Once the
+    /// app is active, focusing the workspace again works.
+    private func keepFocus(on target: String, onScreen screen: Int, from before: WorkspaceLayout, request: Int, _ cli: String) throws {
+        var corrections = 0
+        var deadline = Date(timeIntervalSinceNow: 0.5)
+        while Date() < deadline, corrections < 3, latestRequest.withLock({ $0 }) == request {
+            Thread.sleep(forTimeInterval: 0.03)
+            guard let fix = try before.correction(now: Self.layout(cli), target: target, onScreen: screen) else { continue }
+            for workspace in fix { try Self.focus(workspace, cli) }
+            corrections += 1
+            deadline = Date(timeIntervalSinceNow: 0.3)
+        }
+    }
+
+    private static func layout(_ cli: String) throws -> WorkspaceLayout {
+        WorkspaceLayout(listOutput: try run(cli, ["list-workspaces", "--monitor", "all", "--format", WorkspaceLayout.listFormat]))
+    }
+
+    private static func focus(_ workspace: String, _ cli: String) throws {
+        _ = try run(cli, ["workspace", "--", workspace])
     }
 
     private struct CLIError: LocalizedError {
