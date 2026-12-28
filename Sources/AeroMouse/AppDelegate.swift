@@ -39,6 +39,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     )
 
+    private lazy var swipeTap = SwipeTap(
+        onSwipe: { [weak self] direction, point in
+            guard let self, status == .ready else { return }
+            switchWorkspace(direction, at: point)
+        },
+        onTouchesLost: { [weak self] in self?.relaunch() }
+    )
+
     // MARK: Settings
 
     private var enabled: Bool {
@@ -82,13 +90,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard AXIsProcessTrusted() else {
             sideButtonTap.stop()
             gestureTap.stop()
+            swipeTap.stop()
             return .needsPermission
         }
-        guard sideButtonTap.start(), gestureTap.start() else { return .tapFailed }
+        guard sideButtonTap.start(), gestureTap.start(), swipeTap.start() else { return .tapFailed }
         cliPath = AeroSpaceClient.cliPath
         if !enabled { return .off }
         if cliPath == nil { return .noCLI }
         return AeroSpaceClient.isRunning ? .ready : .notRunning
+    }
+
+    /// After some wakes, AppKit loses the trackpad and reports no touches until the
+    /// process restarts, so restart.
+    private func relaunch() {
+        log.notice("No trackpad touches; relaunching")
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        configuration.activates = false
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { app, _ in
+            if app != nil { DispatchQueue.main.async { NSApp.terminate(nil) } }
+        }
     }
 
     // MARK: Switching

@@ -1,6 +1,6 @@
 # AeroMouse
 
-**Switch [AeroSpace](https://github.com/nikitabobko/AeroSpace) workspaces with only your mouse.**
+**Switch [AeroSpace](https://github.com/nikitabobko/AeroSpace) workspaces with your mouse or trackpad.**
 
 A small native macOS menu bar app. There is nothing to configure.
 
@@ -8,6 +8,8 @@ A small native macOS menu bar app. There is nothing to configure.
 | --- | --- | --- |
 | Hold left and right, move **left** | anywhere | next workspace |
 | Hold left and right, move **right** | anywhere | previous workspace |
+| Swipe **left** with three fingers | trackpad | next workspace |
+| Swipe **right** with three fingers | trackpad | previous workspace |
 | **Forward** button | menu bar, wallpaper, gaps between windows | next workspace |
 | **Back** button | menu bar, wallpaper, gaps between windows | previous workspace |
 
@@ -20,6 +22,14 @@ A small native macOS menu bar app. There is nothing to configure.
 Press both buttons together, then move sideways. Each gesture switches once; release both buttons before the next one.
 
 Apps never see the two presses, so nothing under the pointer is clicked, selected or dragged. To make that possible, AeroMouse holds back every press for up to 80 ms, or until you release or move, whichever comes first. Buttons and links act on release, so clicking them feels the same. If the second button comes later than that, both count as ordinary clicks.
+
+### The trackpad swipe
+
+Each swipe switches once; lift all fingers before the next one. Scrolling, pinches, vertical swipes and other finger counts are ignored.
+
+macOS uses the same swipe to move between full-screen apps, and AeroMouse can't block that. If you use full-screen apps or several Spaces, both can react. To avoid it, open **System Settings → Trackpad → More Gestures** and set **Swipe between full-screen applications** to four fingers or off.
+
+Touches are read with public AppKit API; no private frameworks are used. After some wakes from sleep, macOS stops sending touches to apps that are already running. AeroMouse notices when you next use the trackpad and restarts itself, so one swipe may be lost.
 
 ## Build
 
