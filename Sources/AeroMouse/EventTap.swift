@@ -6,23 +6,32 @@ final class EventTap {
     typealias Handler = (CGEventTapProxy, CGEventType, CGEvent) -> CGEvent?
 
     private let mask: CGEventMask
+    private let options: CGEventTapOptions
     private let runLoop: CFRunLoop
     private let handler: Handler
     private let onRecover: () -> Void
     private var port: CFMachPort?
 
-    init(_ types: [CGEventType], runLoop: CFRunLoop, onRecover: @escaping () -> Void = {}, handler: @escaping Handler) {
+    init(
+        _ types: [CGEventType], options: CGEventTapOptions = .defaultTap, runLoop: CFRunLoop,
+        onRecover: @escaping () -> Void = {}, handler: @escaping Handler
+    ) {
+        self.options = options
         mask = types.reduce(0) { $0 | 1 << $1.rawValue }
         self.runLoop = runLoop
         self.onRecover = onRecover
         self.handler = handler
     }
 
-    /// Fails without the Accessibility permission.
+    /// Fails without the Accessibility permission. Safe to call again: it also re-enables
+    /// a tap that macOS turned off without telling us.
     func start() -> Bool {
-        if port != nil { return true }
+        if let port {
+            if !CGEvent.tapIsEnabled(tap: port) { CGEvent.tapEnable(tap: port, enable: true) }
+            return true
+        }
         guard let port = CGEvent.tapCreate(
-            tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask,
+            tap: .cgSessionEventTap, place: .headInsertEventTap, options: options, eventsOfInterest: mask,
             callback: { proxy, type, event, context in
                 let tap = Unmanaged<EventTap>.fromOpaque(context!).takeUnretainedValue()
                 return tap.handle(proxy, type, event).map(Unmanaged.passUnretained)
