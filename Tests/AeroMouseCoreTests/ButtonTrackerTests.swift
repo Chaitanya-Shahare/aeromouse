@@ -23,7 +23,7 @@ final class ButtonTrackerTests: XCTestCase {
     func testSwallowedDownSwallowsExactlyOneUp() {
         var tracker = ButtonTracker()
         _ = tracker.handle(.down, button: forward) { true }
-        // The pointer may be over a pass-through app by now.
+        // The pointer may be over an app window by now.
         XCTAssertEqual(tracker.handle(.up, button: forward) { false }, .swallow)
         XCTAssertEqual(tracker.handle(.up, button: forward) { true }, .passThrough)
     }
