@@ -12,8 +12,9 @@ out=build/release
 app=$out/AeroMouse.app
 zip=$out/AeroMouse-$version.zip
 rm -rf "$out"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$plist" "$app/Contents/"
+cp Resources/*.icns Resources/*.pdf "$app/Contents/Resources/"
 
 binaries=()
 for arch in arm64 x86_64; do
