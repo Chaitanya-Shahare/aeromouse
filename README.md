@@ -22,11 +22,25 @@
 
 - macOS 13 or later
 - [AeroSpace](https://github.com/nikitabobko/AeroSpace), installed and running
-- Xcode or its Command Line Tools (`xcode-select --install`), to build the app
 
 ## Install
 
-There is no download yet, so build it from source:
+```bash
+brew install --cask chaitanya-shahare/formulae/aeromouse
+open /Applications/AeroMouse.app
+```
+
+Then:
+
+1. In **System Settings → Privacy & Security → Accessibility**, turn on **AeroMouse**. The menu bar icon changes from a warning triangle to a mouse within a few seconds.
+2. Optional: turn on **Launch at Login** in the AeroMouse menu.
+
+**To update:** run `brew update && brew upgrade --cask aeromouse`, open AeroMouse again, then [grant the permission again](#keeping-the-permission-after-an-update).
+
+<details>
+<summary>Build from source instead</summary>
+
+You need Xcode or its Command Line Tools (`xcode-select --install`).
 
 ```bash
 git clone https://github.com/Chaitanya-Shahare/aeromouse.git
@@ -36,12 +50,9 @@ mv build/AeroMouse.app /Applications/
 open /Applications/AeroMouse.app
 ```
 
-Then:
+To update, quit AeroMouse, delete it from Applications, run `git pull`, then build and move it again.
 
-1. In **System Settings → Privacy & Security → Accessibility**, turn on **AeroMouse**. The menu bar icon changes from a warning triangle to a mouse within a few seconds.
-2. Optional: turn on **Launch at Login** in the AeroMouse menu.
-
-**To update:** quit AeroMouse, delete it from Applications, run `git pull`, then build and move it again.
+</details>
 
 ## Permissions
 
@@ -49,14 +60,14 @@ AeroMouse needs only **Accessibility**. macOS requires it for apps that read mou
 
 AeroMouse makes no network requests. The only setting it saves is whether it is on or off.
 
-<details>
-<summary>Keeping the permission after a rebuild</summary>
+### Keeping the permission after an update
 
-macOS ties the permission to the app's signature. The build script signs with your "Apple Development" certificate if you have one, so the permission should survive rebuilds. Set `SIGN_IDENTITY` to use another certificate.
+macOS ties the permission to the app's signature. Releases are signed ad hoc, so each version counts as a new app. After an update, or when you change between a Homebrew and a source build:
 
-Without a certificate, the app is signed ad hoc and you must grant the permission again after each rebuild: select AeroMouse in the Accessibility list, remove it with **−**, then open the app again and turn it on.
+1. Quit AeroMouse, select it in the Accessibility list and remove it with **−**.
+2. Open AeroMouse again and turn it on in the list.
 
-</details>
+If you build from source, the build script signs with your "Apple Development" certificate if you have one, so the permission should survive rebuilds. Set `SIGN_IDENTITY` to use another certificate.
 
 ## Troubleshooting
 
@@ -98,12 +109,19 @@ The gesture logic is in `Sources/AeroMouseCore`, and the macOS parts are in `Sou
 swift test               # needs Xcode
 ```
 
+To cut a release:
+
+1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, and merge that to `main`.
+2. On an up-to-date `main`, run `./scripts/package-release.sh`. It builds a universal, ad-hoc signed `build/release/AeroMouse-<version>.zip` and prints its SHA-256.
+3. Publish it: `gh release create v<version> build/release/AeroMouse-<version>.zip --target main --title "AeroMouse <version>"`.
+4. In [homebrew-formulae](https://github.com/Chaitanya-Shahare/homebrew-formulae), set `version` and `sha256` in `Casks/aeromouse.rb`.
+
 The website is plain HTML and CSS in `docs/`. Bug reports and pull requests are welcome.
 
 ## Uninstall
 
 1. Turn off **Launch at Login** in the menu, then quit AeroMouse.
-2. Delete AeroMouse from Applications.
+2. Run `brew uninstall --cask aeromouse`, or delete AeroMouse from Applications if you built it.
 3. Remove it from **System Settings → Privacy & Security → Accessibility** with **−**.
 4. Optional: delete the saved setting with `defaults delete com.chaitanya.aeromouse`.
 
