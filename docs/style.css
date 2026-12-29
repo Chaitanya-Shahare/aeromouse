@@ -76,9 +76,15 @@ section > h2 { margin: 0 0 20px 4px; }
 .win h3 + p { margin-top: 8px; }
 .win strong { color: var(--ink); font-weight: 600; }
 
+.glyph { flex: none; fill: currentColor; }
+.brand .glyph { margin-right: 6px; }
+p .glyph { color: var(--ink); vertical-align: -3px; }
+
 .hero, .three, .facts, .qa { display: grid; gap: var(--gap); }
 .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .intro { display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+/* The image has the usual app icon margin; pull it back to the text edge. */
+.icon { margin: -11px; }
 .win .lead { font-size: 1.1875rem; color: var(--ink); max-width: 44ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .note { font-size: .9375rem; }
@@ -194,4 +200,7 @@ footer a { display: inline-block; padding: 4px 0; margin-right: 20px; }
 @media (max-width: 380px) {
   .menubar { gap: 0; }
   .menubar a, .pause { padding: 0 5px; }
+}
+@media (max-width: 350px) {
+  .brand .glyph { display: none; }
 }

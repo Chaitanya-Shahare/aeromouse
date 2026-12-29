@@ -8,9 +8,10 @@ swift build -c release --product AeroMouse
 
 app=build/AeroMouse.app
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c release --show-bin-path)/AeroMouse" "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
+cp Resources/*.icns Resources/*.pdf "$app/Contents/Resources/"
 
 # macOS ties the Accessibility grant to the signature, so prefer a stable identity.
 identity=${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk '/"Apple Development:/ { print $2; exit }')}

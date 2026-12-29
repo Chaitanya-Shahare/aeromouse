@@ -12,7 +12,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case noCLI = "The aerospace command was not found"
         case notRunning = "AeroSpace isn’t running"
 
-        var needsAttention: Bool { self != .ready && self != .off }
+        /// A template image from Resources. scripts/make-icons.swift makes them.
+        var icon: NSImage? {
+            let name = switch self {
+            case .ready: "MenuReady"
+            case .off: "MenuOff"
+            default: "MenuAttention"
+            }
+            let image = NSImage(named: name)
+            image?.isTemplate = true
+            image?.accessibilityDescription = "AeroMouse: \(rawValue)"
+            return image
+        }
     }
 
     private let log = Logger(subsystem: "com.chaitanya.aeromouse", category: "app")
@@ -80,9 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         isReady.withLock { $0 = new == .ready }
         log.notice("Status: \(new.rawValue, privacy: .public)")
 
-        let symbol = new.needsAttention ? "exclamationmark.triangle" : "computermouse"
-        statusItem.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "AeroMouse")
-        statusItem.button?.appearsDisabled = new == .off
+        statusItem.button?.image = new.icon
         statusItem.button?.toolTip = "AeroMouse: \(new.rawValue)"
     }
 

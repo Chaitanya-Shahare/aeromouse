@@ -1,3 +1,5 @@
+<img src="docs/assets/app-icon.png" width="128" height="128" alt="">
+
 # AeroMouse
 
 **Switch [AeroSpace](https://github.com/nikitabobko/AeroSpace) workspaces with your mouse or trackpad.** A small native macOS menu bar app with nothing to configure.
@@ -32,7 +34,7 @@ open /Applications/AeroMouse.app
 
 Then:
 
-1. In **System Settings → Privacy & Security → Accessibility**, turn on **AeroMouse**. The menu bar icon changes from a warning triangle to a mouse within a few seconds.
+1. In **System Settings → Privacy & Security → Accessibility**, turn on **AeroMouse**. The **!** next to the menu bar mouse disappears within a few seconds.
 2. Optional: turn on **Launch at Login** in the AeroMouse menu.
 
 **To update:** run `brew update && brew upgrade --cask aeromouse`, open AeroMouse again, then [grant the permission again](#keeping-the-permission-after-an-update).
@@ -108,6 +110,8 @@ The gesture logic is in `Sources/AeroMouseCore`, and the macOS parts are in `Sou
 ./scripts/build-app.sh   # creates build/AeroMouse.app
 swift test               # needs Xcode
 ```
+
+The icons are drawn as SVGs in `Resources/icons`. After changing one, run `./scripts/make-icons.swift` and commit the results. It updates the app icon, the menu bar icons, and the website and README images.
 
 To cut a release:
 

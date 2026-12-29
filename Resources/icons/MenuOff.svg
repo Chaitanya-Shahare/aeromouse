@@ -1,0 +1,2 @@
+<!-- Menu bar icon: off. Drawn on an 18 pt grid with whole-pixel edges. After a change, run scripts/make-icons.swift. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18"><path d="M4.75 7.0A4.25 4.25 0 0 1 13.25 7.0V11.0A4.25 4.25 0 0 1 4.75 11.0Z" fill="none" stroke="#000" stroke-width="1.5"/><rect x="8" y="5" width="2" height="4" rx=".75"/></svg>

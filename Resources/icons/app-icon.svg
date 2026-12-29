@@ -1,0 +1,24 @@
+<!-- App icon. After a change, run scripts/make-icons.swift. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <path id="body" d="M100 350C100 262 116.7 208.7 162.7 162.7C208.7 116.7 262 100 350 100L674 100C762 100 815.3 116.7 861.3 162.7C907.3 208.7 924 262 924 350L924 674C924 762 907.3 815.3 861.3 861.3C815.3 907.3 762 924 674 924L350 924C262 924 208.7 907.3 162.7 861.3C116.7 815.3 100 762 100 674Z"/>
+    <clipPath id="clip"><use href="#body"/></clipPath>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#ffb70f"/></linearGradient>
+    <linearGradient id="press" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5cff"/><stop offset="1" stop-color="#1a33d6"/></linearGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3ead2"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".28"/></filter>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#1b1604" flood-opacity=".3"/></filter>
+  </defs>
+  <use href="#body" fill="#f5b11a" transform="translate(4 4) scale(.9922)" filter="url(#shadow)"/>
+  <g clip-path="url(#clip)">
+    <use href="#body" fill="url(#wall)"/>
+    <g filter="url(#lift)">
+      <path fill="url(#press)" d="M497 236V434.8a26 26 0 0 1 -26 26H342a26 26 0 0 1 -26 -26V406A181 196 0 0 1 471 210a26 26 0 0 1 26 26ZM527 236V434.8a26 26 0 0 0 26 26H682a26 26 0 0 0 26 -26V406A181 196 0 0 0 553 210a26 26 0 0 0 -26 26Z"/>
+      <path fill="url(#shell)" d="M342 490.8H682a26 26 0 0 1 26 26V618A196 196 0 0 1 316 618V516.8a26 26 0 0 1 26 -26Z"/>
+    </g>
+    <rect x="478" y="272" width="68" height="140" rx="34" fill="#ffc021"/>
+    <rect x="491" y="285" width="42" height="114" rx="21" fill="#1b1604"/>
+    <use id="rim" href="#body" fill="none" stroke="url(#edge)" stroke-width="10"/>
+  </g>
+</svg>
