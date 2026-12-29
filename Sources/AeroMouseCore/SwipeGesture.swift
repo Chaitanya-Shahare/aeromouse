@@ -3,12 +3,12 @@ import CoreGraphics
 /// Recognises a horizontal three-finger swipe from the fingers on a trackpad.
 public struct SwipeGesture {
     public static let fingers = 3
-    /// How far the fingers must move together, in points (72 per inch on the trackpad, so about 18 mm).
-    public static let threshold: CGFloat = 50
     /// Horizontal movement must be at least this many times the vertical movement.
     public static let steepness: CGFloat = 2
     /// A finger that moved this far before all three were down belongs to another gesture, such as a scroll.
     public static let slop: CGFloat = 12
+    /// A mostly vertical movement this long rules the swipe out, at every sensitivity.
+    public static let verticalLimit: CGFloat = 25
 
     private enum State {
         /// Fewer than three fingers so far, with the place where each landed.
@@ -20,7 +20,10 @@ public struct SwipeGesture {
 
     private var state = State.landing([:])
 
-    public init() {}
+    /// How far the fingers must move together, in points (72 per inch on the trackpad).
+    public var threshold: CGFloat
+
+    public init(threshold: CGFloat = Sensitivity.standard.swipeDistance) { self.threshold = threshold }
 
     /// `touches` holds every finger now on the trackpad with its position in points, y up.
     /// It is empty once all fingers lifted. Returns a direction when the swipe is complete.
@@ -51,9 +54,9 @@ public struct SwipeGesture {
             let moves = touches.map { id, now in CGVector(dx: now.x - starts[id]!.x, dy: now.y - starts[id]!.y) }
             let dx = moves.map(\.dx).reduce(0, +) / CGFloat(moves.count)
             let dy = moves.map(\.dy).reduce(0, +) / CGFloat(moves.count)
-            if abs(dy) >= Self.threshold / 2, abs(dy) > abs(dx) {
+            if abs(dy) >= Self.verticalLimit, abs(dy) > abs(dx) {
                 state = .spent(ids)
-            } else if abs(dx) >= Self.threshold, abs(dx) >= Self.steepness * abs(dy),
+            } else if abs(dx) >= threshold, abs(dx) >= Self.steepness * abs(dy),
                       // In a pinch or with a resting finger, the fingers don't move together.
                       moves.allSatisfy({ $0.dx / dx >= 0.5 }) {
                 state = .spent(ids)

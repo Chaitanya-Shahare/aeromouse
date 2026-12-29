@@ -65,6 +65,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         set { defaults.set(newValue, forKey: "enabled") }
     }
 
+    private lazy var sensitivity = SensitivitySettings(defaults: defaults)
+
+    private func applySensitivity() {
+        gestureTap.setThreshold(sensitivity.drag.dragDistance)
+        swipeTap.setThreshold(sensitivity.swipe.swipeDistance)
+    }
+
     // MARK: Status
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -76,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Shows the system prompt and adds AeroMouse to the Accessibility list.
         _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
 
+        applySensitivity()
         refresh()
         // macOS sends no notification when the permission changes.
         let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.refresh() }
@@ -170,6 +178,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("Enabled", #selector(toggleEnabled), to: menu).state = enabled ? .on : .off
         menu.addItem(.separator())
 
+        addSensitivity("Drag Sensitivity", #selector(setDragSensitivity), current: sensitivity.drag, to: menu)
+        addSensitivity("Swipe Sensitivity", #selector(setSwipeSensitivity), current: sensitivity.swipe, to: menu)
+        menu.addItem(.separator())
+
         let login = SMAppService.mainApp.status
         let loginTitle = login == .requiresApproval ? "Launch at Login (approve in System Settings)" : "Launch at Login"
         add(loginTitle, #selector(toggleLaunchAtLogin), to: menu).state =
@@ -187,7 +199,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return item
     }
 
+    private func addSensitivity(_ title: String, _ action: Selector, current: Sensitivity, to menu: NSMenu) {
+        let submenu = NSMenu()
+        for level in Sensitivity.allCases {
+            let name = switch level {
+            case .highest: "Highest (shortest movement)"
+            case .high: "High"
+            case .standard: "Default"
+            case .low: "Low"
+            case .lowest: "Lowest (longest movement)"
+            }
+            let item = add(name, action, to: submenu)
+            item.representedObject = level
+            item.state = level == current ? .on : .off
+        }
+        add(title, to: menu).submenu = submenu
+    }
+
     // MARK: Actions
+
+    @objc private func setDragSensitivity(_ item: NSMenuItem) {
+        guard let level = item.representedObject as? Sensitivity else { return }
+        sensitivity.drag = level
+        applySensitivity()
+    }
+
+    @objc private func setSwipeSensitivity(_ item: NSMenuItem) {
+        guard let level = item.representedObject as? Sensitivity else { return }
+        sensitivity.swipe = level
+        applySensitivity()
+    }
 
     @objc private func toggleEnabled() {
         enabled.toggle()

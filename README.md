@@ -2,7 +2,7 @@
 
 # AeroMouse
 
-**Switch [AeroSpace](https://github.com/nikitabobko/AeroSpace) workspaces with your mouse or trackpad.** A small native macOS menu bar app with nothing to configure.
+**Switch [AeroSpace](https://github.com/nikitabobko/AeroSpace) workspaces with your mouse or trackpad.** A small native macOS menu bar app that works without any setup beyond one permission.
 
 ![Three gestures: hold left and right and drag, swipe with three fingers, or press a side button](docs/assets/gestures.svg)
 
@@ -19,6 +19,18 @@
 - **One switch per gesture.** Release the buttons or lift your fingers before the next one.
 - **One monitor.** Only the workspaces of the monitor under the pointer are used, including empty ones. They wrap around at the ends.
 - **Side buttons still work in apps.** Over an app window, back and forward do what they always do.
+
+### Sensitivity
+
+If a gesture switches too easily or takes too much movement, choose another level under **Drag Sensitivity** or **Swipe Sensitivity** in the AeroMouse menu. It applies at once.
+
+| Level | Drag, on screen | Swipe, on the trackpad |
+| --- | --- | --- |
+| Highest | 20 points | 9 mm |
+| High | 30 points | 12 mm |
+| **Default** | 50 points | 18 mm |
+| Low | 90 points | 25 mm |
+| Lowest | 150 points | 35 mm |
 
 ## Requirements
 
@@ -60,7 +72,7 @@ To update, quit AeroMouse, delete it from Applications, run `git pull`, then bui
 
 AeroMouse needs only **Accessibility**. macOS requires it for apps that read mouse and trackpad events and hold back clicks. Without it, every click goes straight to your apps.
 
-AeroMouse makes no network requests. The only setting it saves is whether it is on or off.
+AeroMouse makes no network requests. It saves only whether it is on or off and the two sensitivity levels.
 
 ### Keeping the permission after an update
 
@@ -78,6 +90,7 @@ If you build from source, the build script signs with your "Apple Development" c
 | Nothing happens | Open the AeroMouse menu. The first line shows what is wrong, followed by the last failed switch, if any. |
 | The menu says "The aerospace command was not found" | AeroMouse looks in `/opt/homebrew/bin`, `/usr/local/bin` and `/run/current-system/sw/bin`. Make sure that `aerospace` is in one of them. |
 | The swipe also moves between full-screen apps or Spaces | In **System Settings → Trackpad → More Gestures**, set **Swipe between full-screen applications** to four fingers or off. |
+| The drag selects text or moves a window instead | Press both buttons together, before you move the mouse. Sensitivity doesn't change this. |
 | Side buttons do nothing | Mouse software such as Logi Options+ may be remapping them. Set them to the standard back and forward buttons there. |
 
 To see the logs:
@@ -93,7 +106,7 @@ log stream --predicate 'subsystem == "com.chaitanya.aeromouse"'
 - **macOS owns the three-finger swipe too.** AeroMouse can't block it, so change the setting above if both react.
 - **After some wakes from sleep,** macOS stops sending trackpad touches. AeroMouse notices and restarts itself, so one swipe may be lost.
 
-If you only want a trackpad swipe and like to tune it, look at [SwipeAeroSpace](https://github.com/MediosZ/SwipeAeroSpace). It has settings for finger count, distance, wrap-around and more.
+If you only want a trackpad swipe and like to tune it in detail, look at [SwipeAeroSpace](https://github.com/MediosZ/SwipeAeroSpace). It has settings for finger count, distance, wrap-around and more.
 
 ## How it works
 
@@ -127,7 +140,7 @@ The website is plain HTML and CSS in `docs/`. Bug reports and pull requests are 
 1. Turn off **Launch at Login** in the menu, then quit AeroMouse.
 2. Run `brew uninstall --cask aeromouse`, or delete AeroMouse from Applications if you built it.
 3. Remove it from **System Settings → Privacy & Security → Accessibility** with **−**.
-4. Optional: delete the saved setting with `defaults delete com.chaitanya.aeromouse`.
+4. Optional: delete the saved settings with `defaults delete com.chaitanya.aeromouse`.
 
 ## License
 
