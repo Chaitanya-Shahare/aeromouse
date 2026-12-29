@@ -20,7 +20,7 @@ final class SwipeTap {
         tap = EventTap(
             [CGEventType(rawValue: UInt32(NSEvent.EventType.gesture.rawValue))!],
             options: .listenOnly, runLoop: CFRunLoopGetMain(),
-            onRecover: { [unowned self] in swipe = SwipeGesture() },
+            onRecover: { [unowned self] in swipe = SwipeGesture(threshold: swipe.threshold) },
             handler: { [unowned self] _, _, event in
                 handle(event)
                 return event
@@ -33,6 +33,7 @@ final class SwipeTap {
 
     func start() -> Bool { tap.start() }
     func stop() { tap.stop() }
+    func setThreshold(_ threshold: CGFloat) { swipe.threshold = threshold }
 
     private func handle(_ event: CGEvent) {
         // Reading the position of a direct touch, such as on a touchscreen, throws.

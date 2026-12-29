@@ -43,7 +43,6 @@ public struct DragGesture {
 
     /// Movement after which a held-back press becomes an ordinary drag.
     public static let slop: CGFloat = 6
-    public static let threshold: CGFloat = 50
     /// Horizontal movement must be at least this many times the vertical movement.
     public static let steepness: CGFloat = 2
 
@@ -58,8 +57,10 @@ public struct DragGesture {
 
     private var state = State.idle
     private var held: Set<MouseButton> = []
+    /// How far to drag before it switches.
+    public var threshold: CGFloat
 
-    public init() {}
+    public init(threshold: CGFloat = Sensitivity.standard.dragDistance) { self.threshold = threshold }
 
     /// Call `holdExpired()` shortly after this becomes true.
     public var isHoldingBack: Bool {
@@ -117,7 +118,7 @@ public struct DragGesture {
         case .gesture(let origin, var travel, spent: false):
             travel.dx += delta.dx
             travel.dy += delta.dy
-            let fires = abs(travel.dx) >= Self.threshold && abs(travel.dx) >= Self.steepness * abs(travel.dy)
+            let fires = abs(travel.dx) >= threshold && abs(travel.dx) >= Self.steepness * abs(travel.dy)
             state = .gesture(origin: origin, travel: travel, spent: fires)
             // Like swiping content: moving left brings in the workspace on the right.
             let direction: Direction = travel.dx < 0 ? .next : .previous

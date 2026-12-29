@@ -35,6 +35,13 @@ final class GestureTap {
     func start() -> Bool { tap.start() }
     func stop() { tap.stop() }
 
+    func setThreshold(_ threshold: CGFloat) {
+        CFRunLoopPerformBlock(runLoop, CFRunLoopMode.commonModes.rawValue) { [weak self] in
+            self?.gesture.threshold = threshold
+        }
+        CFRunLoopWakeUp(runLoop)
+    }
+
     private static func startThread() -> CFRunLoop {
         var runLoop: CFRunLoop!
         let ready = DispatchSemaphore(value: 0)
